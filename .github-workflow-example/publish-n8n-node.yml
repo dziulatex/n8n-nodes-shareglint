@@ -1,0 +1,86 @@
+# Publishes n8n-nodes-shareglint to npm with a provenance statement.
+#
+# WHERE THIS FILE MUST LIVE
+#   GitHub only runs workflows from the repository root, so copy this file to
+#   `.github/workflows/publish-n8n-node.yml` at the root of the monorepo. It
+#   is kept here as an example because the package lives in a subdirectory
+#   (integrations/n8n) and every step below runs from there.
+#
+# WHY
+#   From May 1 2026 n8n requires community nodes submitted for verification
+#   to be published from GitHub Actions with npm provenance. `npm run release`
+#   (n8n-node release) detects GITHUB_ACTIONS and then runs lint, build and
+#   `npm publish` with NPM_CONFIG_PROVENANCE=true. @n8n/node-cli >= 0.23.0 is
+#   required for that; package.json pins a newer version.
+#
+# ONE-TIME SETUP
+#   npm Trusted Publishing (recommended, no long-lived secret) can only be
+#   configured on a package that already exists on npm, so:
+#   1. First release: create a granular npm token with publish rights, store it
+#      as the repository secret NPM_TOKEN, push the first tag (below). The
+#      package is published from this workflow, with provenance.
+#   2. On npmjs.com → n8n-nodes-shareglint → Settings → Trusted Publishers → add
+#      GitHub Actions: owner/repo of this monorepo, workflow file name
+#      `publish-n8n-node.yml`, no environment.
+#   3. Delete the NPM_TOKEN secret. Later releases use the OIDC token only.
+#
+# RELEASING
+#   1. Bump "version" in integrations/n8n/package.json and commit to main.
+#   2. Tag that commit `n8n-v<version>` (e.g. n8n-v1.0.1) and push the tag:
+#        git tag n8n-v1.0.1 && git push origin n8n-v1.0.1
+#   The prefix keeps this package's tags apart from the rest of the monorepo.
+#   Do not use `npm run release` locally here: its release-it step tags plain
+#   `<version>` and expects the package at the repository root.
+
+name: Publish n8n node
+
+on:
+  push:
+    tags:
+      - 'n8n-v*.*.*'
+
+jobs:
+  publish:
+    name: Publish n8n-nodes-shareglint to npm
+    runs-on: ubuntu-latest
+
+    permissions:
+      # Required to mint the OIDC token for npm provenance and trusted publishing.
+      id-token: write
+      contents: read
+
+    defaults:
+      run:
+        working-directory: integrations/n8n
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          # Node 24 ships npm 11 (needed for OIDC trusted publishing), and a
+          # transitive dev dependency of @n8n/node-cli requires Node >= 24.
+          node-version: '24'
+          cache: 'npm'
+          cache-dependency-path: integrations/n8n/package-lock.json
+
+      - name: Check that the tag matches package.json
+        run: |
+          expected="n8n-v$(node -p "require('./package.json').version")"
+          if [ "$GITHUB_REF_NAME" != "$expected" ]; then
+            echo "Tag $GITHUB_REF_NAME does not match package.json version ($expected)." >&2
+            exit 1
+          fi
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Release
+        # In CI, `n8n-node release` runs lint and build, then `npm publish`
+        # with provenance. With NPM_TOKEN unset, npm uses the OIDC exchange.
+        run: |
+          if [ -n "$NPM_TOKEN" ]; then npm config set //registry.npmjs.org/:_authToken "$NPM_TOKEN"; fi
+          npm run release
+        env:
+          NPM_TOKEN: ${{ secrets.NPM_TOKEN }}

@@ -1,0 +1,128 @@
+{
+  "name": "New blog post → Open Graph image (Shareglint)",
+  "nodes": [
+    {
+      "parameters": {
+        "pollTimes": {
+          "item": [
+            {
+              "mode": "everyHour"
+            }
+          ]
+        },
+        "feedUrl": "https://yourblog.com/feed"
+      },
+      "id": "6f1c2b0e-3a0f-4c51-9d0e-1b7a2f6c9a01",
+      "name": "New Post (RSS)",
+      "type": "n8n-nodes-base.rssFeedReadTrigger",
+      "typeVersion": 1,
+      "position": [0, 0]
+    },
+    {
+      "parameters": {
+        "operation": "generate",
+        "template": "blog-og",
+        "modifications": {
+          "field": [
+            {
+              "name": "title",
+              "value": "={{ $json.title }}"
+            },
+            {
+              "name": "author",
+              "value": "={{ $json.creator || '' }}"
+            },
+            {
+              "name": "site",
+              "value": "={{ $json.link.extractDomain() }}"
+            },
+            {
+              "name": "date",
+              "value": "={{ $json.isoDate ? $json.isoDate.slice(0, 10) : '' }}"
+            }
+          ]
+        },
+        "options": {
+          "idempotencyKey": "={{ $json.guid || $json.link }}"
+        }
+      },
+      "id": "2d8e4a7b-5c19-4f0b-8e3a-7c6d1e2f3b02",
+      "name": "Render OG Image",
+      "type": "n8n-nodes-shareglint.shareglint",
+      "typeVersion": 1,
+      "position": [240, 0]
+    },
+    {
+      "parameters": {
+        "mode": "manual",
+        "assignments": {
+          "assignments": [
+            {
+              "id": "a3f7c1d2-0b4e-4e6a-9f21-5d8c7b6a4e10",
+              "name": "post_url",
+              "value": "={{ $('New Post (RSS)').item.json.link }}",
+              "type": "string"
+            },
+            {
+              "id": "b4e8d2e3-1c5f-4f7b-8a32-6e9d8c7b5f21",
+              "name": "post_title",
+              "value": "={{ $('New Post (RSS)').item.json.title }}",
+              "type": "string"
+            },
+            {
+              "id": "c5f9e3f4-2d6a-4a8c-9b43-7fae9d8c6a32",
+              "name": "og_image_url",
+              "value": "={{ $json.url }}",
+              "type": "string"
+            },
+            {
+              "id": "d6a0f4a5-3e7b-4b9d-8c54-8abfae9d7b43",
+              "name": "render_id",
+              "value": "={{ $json.id }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "9b3c5d6e-7f80-4a1b-b2c3-d4e5f6a7b803",
+      "name": "OG Image URL",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [480, 0]
+    }
+  ],
+  "connections": {
+    "New Post (RSS)": {
+      "main": [
+        [
+          {
+            "node": "Render OG Image",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Render OG Image": {
+      "main": [
+        [
+          {
+            "node": "OG Image URL",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "pinData": {},
+  "meta": {
+    "templateCredsSetupCompleted": false
+  },
+  "tags": []
+}
