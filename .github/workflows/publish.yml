@@ -19,11 +19,13 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 24
-          registry-url: https://registry.npmjs.org
       - run: npm install -g npm@latest
       - run: npm ci
       - run: npm run lint
       - run: npm run build
       - name: Tag matches package.json
         run: test "v$(node -p "require('./package.json').version")" = "$GITHUB_REF_NAME"
-      - run: npm publish --provenance --access public
+      # `n8n-node release` detects GitHub Actions, runs lint and build and
+      # publishes with provenance; a bare `npm publish` is refused by the
+      # package's prepublishOnly guard (`n8n-node prerelease`).
+      - run: npm run release
