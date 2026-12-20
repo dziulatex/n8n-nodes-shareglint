@@ -114,7 +114,7 @@ Versions for n8n Cloud that need no community node (HTTP Request with a Bearer A
 - [n8n community nodes documentation](https://docs.n8n.io/integrations/#community-nodes)
 - [Shareglint documentation](https://shareglint.com/docs)
 - [Shareglint OpenAPI specification](https://shareglint.com/openapi.json)
-- [Open Graph images in n8n: recipes with the HTTP Request node](https://shareglint.com/en/guides/n8n-og-images)
+- [Shareglint and n8n: recipes with the HTTP Request node](https://shareglint.com/en/integrations/n8n)
 
 ## Publishing
 
