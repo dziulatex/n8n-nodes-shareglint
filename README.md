@@ -88,15 +88,37 @@ Output of the last node for one post:
 }
 ```
 
+## Ready-made workflows
+
+14 complete workflows built on this node, each with a downloadable JSON, a sample output and setup steps: [all n8n workflow templates](https://shareglint.com/en/integrations/n8n/templates).
+
+- [Create Open Graph images for new WordPress posts and set them as featured images](https://shareglint.com/en/integrations/n8n/templates/wordpress-featured-og-image)
+- [Generate an Open Graph image for every new Ghost post](https://shareglint.com/en/integrations/n8n/templates/ghost-post-og-image)
+- [Create a social card when a Notion page is published](https://shareglint.com/en/integrations/n8n/templates/notion-page-social-card)
+- [Email personalised certificate PDFs from new Google Sheets rows](https://shareglint.com/en/integrations/n8n/templates/google-sheets-certificate-pdf-gmail)
+- [Sell or send gift vouchers as personalised PDFs from an n8n form](https://shareglint.com/en/integrations/n8n/templates/form-gift-voucher-pdf)
+- [Generate numbered event tickets with QR codes and email them](https://shareglint.com/en/integrations/n8n/templates/event-tickets-batch-qr)
+- [Send webinar registrants a personal "I'm attending" card to share](https://shareglint.com/en/integrations/n8n/templates/webinar-registration-attending-card)
+- [Post new Shopify products to Instagram as branded images](https://shareglint.com/en/integrations/n8n/templates/shopify-product-instagram-post)
+- [Render sale images for a whole product catalog in 3 sizes and save the ZIP to Google Drive](https://shareglint.com/en/integrations/n8n/templates/product-catalog-batch-zip-drive)
+- [Announce GitHub releases on LinkedIn with a changelog card](https://shareglint.com/en/integrations/n8n/templates/github-release-announcement-card)
+- [Announce new YouTube videos on Discord with a promo card](https://shareglint.com/en/integrations/n8n/templates/youtube-video-promo-card-discord)
+- [Post an AI-written quote of the day as an image to Telegram](https://shareglint.com/en/integrations/n8n/templates/ai-quote-card-telegram)
+- [Post a daily KPI card image to Slack](https://shareglint.com/en/integrations/n8n/templates/daily-metrics-card-slack)
+- [Take weekly full-page screenshots of competitor pages to Google Drive and Slack](https://shareglint.com/en/integrations/n8n/templates/weekly-competitor-screenshots)
+
+Versions for n8n Cloud that need no community node (HTTP Request with a Bearer Auth credential) are linked from each page.
+
 ## Resources
 
 - [n8n community nodes documentation](https://docs.n8n.io/integrations/#community-nodes)
 - [Shareglint documentation](https://shareglint.com/docs)
 - [Shareglint OpenAPI specification](https://shareglint.com/openapi.json)
+- [Open Graph images in n8n: recipes with the HTTP Request node](https://shareglint.com/en/guides/n8n-og-images)
 
 ## Publishing
 
-This package lives in a monorepo (`integrations/n8n`). n8n requires verified community nodes to be published from GitHub Actions with npm provenance (from May 1, 2026). The workflow for that is in [`.github-workflow-example/publish-n8n-node.yml`](.github-workflow-example/publish-n8n-node.yml); GitHub runs workflows only from the repository root, so it must be copied to `.github/workflows/publish-n8n-node.yml` at the root of the monorepo. The file's header lists the one-time npm setup and the release steps (bump `version`, push a tag `n8n-v<version>`).
+n8n requires verified community nodes to be published from GitHub Actions with npm provenance (from May 1, 2026). [`.github/workflows/publish.yml`](.github/workflows/publish.yml) does that on a version tag: bump `version` in `package.json`, push a tag `v<version>`, and the workflow lints, builds and publishes through npm trusted publishing (OIDC, no token in the repository).
 
 Local development:
 
