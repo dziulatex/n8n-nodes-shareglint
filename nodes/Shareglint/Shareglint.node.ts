@@ -68,7 +68,7 @@ export class Shareglint implements INodeType {
 						name: 'Generate Image',
 						value: 'generate',
 						description: 'Render and wait for the result — usually about a second',
-						action: 'Generate an image',
+						action: 'Render an image from a template',
 					},
 					{
 						name: 'Get Render',
@@ -86,7 +86,7 @@ export class Shareglint implements INodeType {
 						name: 'Queue Image',
 						value: 'queue',
 						description: 'Return the render ID right away; the right mode for large batches',
-						action: 'Queue an image render',
+						action: 'Queue an image render from a template',
 					},
 				],
 			},
@@ -271,8 +271,25 @@ export class Shareglint implements INodeType {
 						name: 'field',
 						displayName: 'Field',
 						values: [
-							{ displayName: 'Name', name: 'name', type: 'string', default: '' },
-							{ displayName: 'Value', name: 'value', type: 'string', default: '' },
+							{
+								displayName: 'Name',
+								name: 'name',
+								type: 'string',
+								default: '',
+								placeholder: 'title',
+								description: 'The template field to fill, e.g. title, author or logo',
+							},
+							// n8n names an AI agent's argument after this label and sends the
+							// agent no description: as "Value" (field0_Value) agents wrote an
+							// image prompt here, and it was printed on the image.
+							{
+								displayName: 'Exact Text or URL to Show',
+								name: 'value',
+								type: 'string',
+								default: '',
+								description:
+									'Printed on the image word for word. For an image field, such as logo, a public image URL.',
+							},
 						],
 					},
 				],
@@ -455,11 +472,13 @@ export class Shareglint implements INodeType {
 						name: 'sizes',
 						type: 'multiOptions',
 						options: [
+							{ name: 'A4 Paper, Landscape', value: 'a4' },
 							{ name: 'OG (1200×630)', value: 'og' },
 							{ name: 'Pinterest (1000×1500)', value: 'pinterest' },
 							{ name: 'Portrait (1080×1350)', value: 'portrait' },
 							{ name: 'Square (1080×1080)', value: 'square' },
 							{ name: 'Story (1080×1920)', value: 'story' },
+							{ name: 'US Letter Paper, Landscape', value: 'letter' },
 							{ name: 'YouTube (1280×720)', value: 'youtube' },
 						],
 						default: [],
@@ -576,6 +595,24 @@ export class Shareglint implements INodeType {
 						],
 						default: 2,
 						description: 'Pixel density for PNG, JPEG and WebP. Ignored for PDF.',
+					},
+					{
+						displayName: 'Size',
+						name: 'size',
+						type: 'options',
+						options: [
+							{ name: 'A4 Paper, Landscape', value: 'a4' },
+							{ name: 'OG (1200×630)', value: 'og' },
+							{ name: 'Pinterest (1000×1500)', value: 'pinterest' },
+							{ name: 'Portrait (1080×1350)', value: 'portrait' },
+							{ name: 'Square (1080×1080)', value: 'square' },
+							{ name: 'Story (1080×1920)', value: 'story' },
+							{ name: 'US Letter Paper, Landscape', value: 'letter' },
+							{ name: 'YouTube (1280×720)', value: 'youtube' },
+						],
+						default: 'og',
+						description:
+							"Render in this size instead of the template's own. For a page to print, pick a paper size and the PDF format.",
 					},
 					{
 						displayName: 'Template Text Language',
@@ -731,6 +768,7 @@ export class Shareglint implements INodeType {
 							...(options.webhookUrl ? { webhook_url: options.webhookUrl } : {}),
 							// Only options the user added — the API applies its own defaults.
 							...(options.format ? { format: options.format } : {}),
+							...(options.size ? { size: options.size } : {}),
 							...(options.quality !== undefined ? { quality: options.quality } : {}),
 							...(options.scale !== undefined ? { scale: options.scale } : {}),
 						},
@@ -751,7 +789,12 @@ export class Shareglint implements INodeType {
 				// With "continue on fail" n8n expects the error in the output data
 				// instead of the whole workflow failing.
 				if (this.continueOnFail()) {
-					out.push({ json: { error: (error as Error).message }, pairedItem: { item: i } });
+					// n8n's message is generic ("Your request is invalid…"); the reason
+					// our API gives is in the description.
+					const { message, description } = error as Error & { description?: string | null };
+					const reason =
+						description && !message.includes(description) ? `${message}: ${description}` : message;
+					out.push({ json: { error: reason }, pairedItem: { item: i } });
 					continue;
 				}
 

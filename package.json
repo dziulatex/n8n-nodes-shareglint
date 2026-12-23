@@ -1,6 +1,6 @@
 {
 	"name": "n8n-nodes-shareglint",
-	"version": "1.0.1",
+	"version": "1.0.2",
 	"description": "n8n community node for Shareglint — render Open Graph and social images from HTML templates",
 	"license": "MIT",
 	"homepage": "https://shareglint.com",
